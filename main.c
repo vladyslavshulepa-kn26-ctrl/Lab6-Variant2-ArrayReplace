@@ -12,8 +12,9 @@
  * Особливі випадки (пункт 8 завдання):
  *   - усі елементи від'ємні (додатних немає)  -> усі елементи замінюються на 0;
  *   - усі елементи додатні (від'ємних немає)  -> усі елементи замінюються на 1.
- * Версія 2 (гілка special-case): обробка особливих випадків та
- * додаткові тестові послідовності, задані в коді.
+ * Гілка feature/c-formatted-output: елементи масивів виводяться в рядок
+ * у вигляді таблиці (рядок номерів місць і рядок значень) з використанням
+ * форматованого виводу printf (ширина поля 7 символів).
  */
 #include <stdio.h>
 #ifdef _WIN32
@@ -26,20 +27,26 @@
 void print_int_array(const char *name, const int arr[], int n)
 {
     int i;
-    printf("%s = { ", name);
+    printf("%s:\n  місце |", name);
     for (i = 0; i < n; i++)
-        printf("%d ", arr[i]);
-    printf("}\n");
+        printf("%7d", i + 1);
+    printf("\n  знач. |");
+    for (i = 0; i < n; i++)
+        printf("%7d", arr[i]);
+    printf("\n");
 }
 
 /* Виведення дійсного масиву (результат містить середні значення) */
 void print_real_array(const char *name, const double arr[], int n)
 {
     int i;
-    printf("%s = { ", name);
+    printf("%s:\n  місце |", name);
     for (i = 0; i < n; i++)
-        printf("%.2f ", arr[i]);
-    printf("}\n");
+        printf("%7d", i + 1);
+    printf("\n  знач. |");
+    for (i = 0; i < n; i++)
+        printf("%7.2f", arr[i]);
+    printf("\n");
 }
 
 /* Середнє арифметичне від'ємних (sign < 0) або додатних (sign > 0) елементів.
