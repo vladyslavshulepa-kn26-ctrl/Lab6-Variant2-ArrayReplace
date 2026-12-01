@@ -12,8 +12,8 @@
  * Особливі випадки (пункт 8 завдання):
  *   - усі елементи від'ємні (додатних немає)  -> усі елементи замінюються на 0;
  *   - усі елементи додатні (від'ємних немає)  -> усі елементи замінюються на 1.
- * Версія 2 (гілка special-case): обробка особливих випадків та
- * додаткові тестові послідовності, задані в коді.
+ * Гілка feature/d-while-output: виведення елементів масивів організовано
+ * за допомогою циклу while.
  */
 #include <stdio.h>
 #ifdef _WIN32
@@ -25,20 +25,24 @@
 /* Виведення цілочислового масиву */
 void print_int_array(const char *name, const int arr[], int n)
 {
-    int i;
+    int i = 0;
     printf("%s = { ", name);
-    for (i = 0; i < n; i++)
+    while (i < n) {                        /* виведення циклом while */
         printf("%d ", arr[i]);
+        i++;
+    }
     printf("}\n");
 }
 
 /* Виведення дійсного масиву (результат містить середні значення) */
 void print_real_array(const char *name, const double arr[], int n)
 {
-    int i;
+    int i = 0;
     printf("%s = { ", name);
-    for (i = 0; i < n; i++)
+    while (i < n) {                        /* виведення циклом while */
         printf("%.2f ", arr[i]);
+        i++;
+    }
     printf("}\n");
 }
 
