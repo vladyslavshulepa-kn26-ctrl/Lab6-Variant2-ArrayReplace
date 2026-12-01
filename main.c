@@ -9,7 +9,11 @@
  * Заданий і перетворений масиви вивести на друк.
  *
  * Місця (позиції) нумеруються з 1, як у математичному записі: a1, a2, ..., a14.
- * Версія 1: масив A ініціалізується безпосередньо в коді програми.
+ * Особливі випадки (пункт 8 завдання):
+ *   - усі елементи від'ємні (додатних немає)  -> усі елементи замінюються на 0;
+ *   - усі елементи додатні (від'ємних немає)  -> усі елементи замінюються на 1.
+ * Версія 2 (гілка special-case): обробка особливих випадків та
+ * додаткові тестові послідовності, задані в коді.
  */
 #include <stdio.h>
 #ifdef _WIN32
@@ -53,10 +57,21 @@ double average_by_sign(const int a[], int n, int sign, int *count)
     return *count > 0 ? sum / *count : 0.0;
 }
 
-/* Формування перетвореного масиву B */
-void transform(const int a[], double b[], int n, double avg_neg, double avg_pos)
+/* Формування перетвореного масиву B з урахуванням особливих випадків */
+void transform(const int a[], double b[], int n, double avg_neg, double avg_pos,
+               int cnt_neg, int cnt_pos)
 {
     int i;
+    if (cnt_pos == 0 && cnt_neg > 0) {     /* усі елементи від'ємні */
+        printf("Особливий випадок: додатних елементів немає -> заміна на 0\n");
+        for (i = 0; i < n; i++) b[i] = 0;
+        return;
+    }
+    if (cnt_neg == 0) {                    /* усі елементи додатні */
+        printf("Особливий випадок: від'ємних елементів немає -> заміна на 1\n");
+        for (i = 0; i < n; i++) b[i] = 1;
+        return;
+    }
     for (i = 0; i < n; i++) {
         int place = i + 1;                 /* номер місця елемента */
         if (a[i] < 0 && place % 2 == 0)
@@ -68,24 +83,34 @@ void transform(const int a[], double b[], int n, double avg_neg, double avg_pos)
     }
 }
 
-int main(void)
+/* Обробка одного масиву: обчислення, перетворення, виведення */
+void process(const char *title, const int A[], int n)
 {
-    int A[N] = {12, -5, -9, 4, 15, -10, 7, -3, -8, 6, 9, -14, 2, -7};
     double B[N];
     int cnt_neg, cnt_pos;
-    double avg_neg, avg_pos;
+    double avg_neg = average_by_sign(A, n, -1, &cnt_neg);
+    double avg_pos = average_by_sign(A, n, +1, &cnt_pos);
+
+    printf("--- %s ---\n", title);
+    print_int_array("Заданий масив A", A, n);
+    printf("Від'ємних елементів: %d, їх середнє = %.2f\n", cnt_neg, avg_neg);
+    printf("Додатних елементів:  %d, їх середнє = %.2f\n", cnt_pos, avg_pos);
+    transform(A, B, n, avg_neg, avg_pos, cnt_neg, cnt_pos);
+    print_real_array("Перетворений масив B", B, n);
+    printf("\n");
+}
+
+int main(void)
+{
+    int A[N]     = {12, -5, -9, 4, 15, -10, 7, -3, -8, 6, 9, -14, 2, -7};
+    int A_neg[N] = {-4, -11, -2, -7, -15, -1, -6, -9, -3, -12, -8, -5, -10, -13};
+    int A_pos[N] = {3, 8, 14, 1, 6, 11, 5, 9, 2, 13, 7, 4, 10, 12};
 
 #ifdef _WIN32
     SetConsoleOutputCP(65001);
 #endif
-    avg_neg = average_by_sign(A, N, -1, &cnt_neg);
-    avg_pos = average_by_sign(A, N, +1, &cnt_pos);
-
-    print_int_array("Заданий масив A", A, N);
-    printf("Від'ємних елементів: %d, їх середнє = %.2f\n", cnt_neg, avg_neg);
-    printf("Додатних елементів:  %d, їх середнє = %.2f\n", cnt_pos, avg_pos);
-
-    transform(A, B, N, avg_neg, avg_pos);
-    print_real_array("Перетворений масив B", B, N);
+    process("Основна послідовність", A, N);
+    process("Тест 1: усі елементи від'ємні", A_neg, N);
+    process("Тест 2: усі елементи додатні", A_pos, N);
     return 0;
 }
